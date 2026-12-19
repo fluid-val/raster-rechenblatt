@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
 <title>Rasterberechnung – vorgerechnet</title>
 <style>
 :root{--bg:#e6e6ea;--paper:#fafafc;--soft:#eeeef3;--ink:#1d1d24;--mut:#5d5d69;--line:#d2d2db;--aufl:#2560b8;--rw:#a35a00;--zb:#1b7a43;--res:#dff0e4;--resl:#1b7a43;--nr:#f3f1e6;--nrl:#a89a5c;--warn:#f8e6e3;--warnl:#b5473a}
@@ -11,10 +12,10 @@ body.dark{--bg:#1b1c21;--paper:#25262d;--soft:#2d2e36;--ink:#e3e3ea;--mut:#a8a8b
 html{scroll-behavior:smooth;scroll-padding-top:84px;-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 .bar{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
-.bar>div{max-width:1020px;margin:auto;padding:12px 16px;display:flex;gap:8px;align-items:center;overflow-x:auto;scrollbar-width:none}
+.bar>div{max-width:1020px;margin:auto;padding:12px 16px;display:flex;gap:6px;align-items:center;overflow-x:auto;scrollbar-width:none}
 .bar>div::-webkit-scrollbar{display:none}
 .tg{display:flex;gap:8px;margin:14px 0 0}
-.bar a,.tg button{flex:none;font:inherit;font-size:14.5px;color:var(--ink);text-decoration:none;background:var(--paper);border:1px solid var(--line);border-radius:8px;padding:6px 10px;cursor:pointer}
+.bar a,.tg button{flex:none;font:inherit;font-size:14.5px;color:var(--ink);text-decoration:none;background:var(--paper);border:1px solid var(--line);border-radius:8px;padding:6px 9px;cursor:pointer}
 .tg button{color:var(--mut)}
 main{max-width:1020px;margin:auto;padding:24px 16px 80px}
 h1{font-size:30px;line-height:1.2;margin:6px 0 4px}
@@ -71,13 +72,35 @@ ol,ul{margin:6px 0;padding-left:22px}li{margin:4px 0}
  .ftab .m{font-size:16px}
 }
 @media print{.bar,.tg{display:none}body,body.dark{--bg:#fff;--paper:#fff;--ink:#111;--mut:#555;--line:#ccc;--aufl:#2560b8;--rw:#a35a00;--zb:#1b7a43;--res:#eef7f0;--resl:#1b7a43;--nr:#faf8ee;--nrl:#a89a5c;--warn:#fdf1ef;--warnl:#b5473a;color-scheme:light;font-size:13px}.sheet{break-inside:avoid}h2{break-after:avoid}}
+.paar{display:grid;gap:22px}
+.rech{container-type:inline-size;min-width:0}
+.ori{min-width:0}
+.ori>b,.blaetter figcaption b{display:block;font-size:15px}
+.ori figure,.blaetter figure{margin:0 0 14px}
+figcaption{font-size:14px;color:var(--mut);margin:0 0 6px}
+.bl{display:block;width:100%;border:1px solid var(--line);border-radius:6px;background:var(--paper);cursor:zoom-in}
+body.dark .bl image{opacity:.88}
+svg .fm{fill:none;stroke:#e0457b;stroke-width:4}
+svg .pf{stroke:#e0457b;stroke-width:8;fill:none;stroke-linejoin:round;stroke-linecap:round}
+svg .kn{fill:#e0457b}
+svg .kt{fill:#fff;font-size:32px;font-weight:700}
+.blaetter{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(300px,100%),1fr));gap:24px}
+dialog{border:0;padding:0;width:min(1100px,96vw);max-height:94vh;background:var(--paper);color:var(--ink);border-radius:10px}
+dialog::backdrop{background:rgba(0,0,0,.7)}
+dialog header{position:sticky;top:0;background:var(--paper);padding:10px 14px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--line)}
+dialog button{font:inherit;font-size:15px;color:var(--ink);background:var(--soft);border:1px solid var(--line);border-radius:8px;padding:6px 14px;cursor:pointer}
+dialog .bl{cursor:default;border:0;border-radius:0}
+@media(min-width:1000px){.bar>div,main{max-width:1440px}.paar{grid-template-columns:minmax(0,6fr) minmax(0,7fr);gap:30px}.ori{position:sticky;top:84px;align-self:start}}
+@media(max-width:760px){dialog .bl{width:760px;max-width:none}dialog header{left:0}}
+@container (max-width:640px){.st{grid-template-columns:34px minmax(0,1fr)}.nr{grid-column:2;margin-top:12px}}
 </style>
 </head>
 <body class="dark">
 <nav class="bar"><div>
-<a href="#basis">Grundlagen</a><a href="#A">A Tonwertstufen</a><a href="#B">B Rasterweite</a><a href="#C">C Auflösung</a><a href="#D">D Rasterzelle</a><a href="#E">E mm und µm</a><a href="#formeln">Formeln</a>
+<a href="#basis">Basis</a><a href="#A">A Tonwertstufen</a><a href="#B">B Rasterweite</a><a href="#C">C Auflösung</a><a href="#D">D Rasterzelle</a><a href="#E">E mm und µm</a><a href="#formeln">Formeln</a><a href="#kontrolle">Blätter</a>
 </div></nav>
 <main id="app"></main>
+<dialog id="dlg"><header><b id="dT"></b><button id="dX">Schließen</button></header><div id="dB"></div></dialog>
 <script>
 // ---------- Schreibhilfen ----------
 const fr=(a,b)=>`<span class="fr"><span>${a}</span><span>${b}</span></span>`;
@@ -87,14 +110,41 @@ const q=x=>`<span class="br">(</span>${x}<span class="br">)</span><sup>2</sup>`;
 const AU=A('Auflösung'),RW=R('Rasterweite'),ZB=Z('Zellenbreite');
 const N=(...l)=>({l});           // Nebenrechnung
 const S=(t,m,w,n)=>({t,m,w,n});  // Schritt
+const BL={drv1:'Uebungen_DRV1_Raster','ab-begriffe':'AB_Rasterberechnung, Fachbegriffe','ab-1':'AB_Rasterberechnung, Rasterkonstante','ab-2':'AB_Rasterberechnung, Tonwertstufen','ab-3':'AB_Rasterberechnung, Rasterweite','ab-4':'AB_Rasterberechnung, Rasterzelle',grundlagen:'Raster_Grundlagen'};
+// [Blatt, Nummer, Rahmen [x,y,b,h], Pfeilhöhe, Ausschnitt von, bis]  (Ausschnitt fehlt = nur auf dem ganzen Blatt)
+const MK=[
+['drv1','1',[[210,550,1080,96],[210,680,450,112]],736,190,950],
+['drv1','2',[[210,550,1080,96],[210,806,640,122]],866,190,950],
+['drv1','4',[[210,1232,1130,240]],1350,1000,1490],
+['drv1','5',[[210,1734,1060,190]],1830,1545,1945],
+['ab-2','2',[[140,1331,1130,46]],1354,1045,1400],
+['ab-2','3',[[140,1285,1180,46]],1308,1045,1400],
+['ab-2','4',[[140,1856,1060,94]],1902],
+['ab-2','11',[[140,312,1230,178]],400,170,650],
+['ab-3','4',[[140,332,1060,94]],380,170,440],
+['ab-3','5',[[140,735,920,92]],781,595,840],
+['ab-3','7',[[140,1874,860,94]],1920,1650,1985],
+['ab-4','7',[[140,442,860,92]],488],
+['ab-4','8',[[140,1067,640,94]],1114,875,1175],
+['ab-4','12',[[190,1692,540,94]],1739,1420,1800],
+['ab-1','9',[[140,476,780,136]],544,380,750],
+['ab-1','10',[[140,852,930,112]],908,780,1110],
+['ab-1','6',[[140,1138,1230,438]],1357,1125,1590],
+['ab-1','11',[[140,1746,1230,186]],1840],
+['grundlagen','Z1',[[190,1280,1050,520]],1540,1220,1815],
+['ab-begriffe','Z2',[[160,1034,1180,790]],1430,1015,1840]];
+const ziel=n=>n[0]=='Z'?n.toLowerCase():'t'+n;
+function blatt(b,ms,y0=165,y1=2000){
+ return `<svg class="bl" data-b="${b}" viewBox="0 ${y0} 1400 ${y1-y0}" role="img" aria-label="Originalblatt ${BL[b]}"><image href="blatt/${b}.webp" x="0" y="165" width="1500" height="1835"/>${ms.map(m=>`<a href="#${ziel(m[1])}">${m[2].map(f=>`<rect class="fm" rx="8" x="${f[0]}" y="${f[1]}" width="${f[2]}" height="${f[3]}"/>`).join('')}<path class="pf" d="M72 ${m[3]}H${m[2].at(-1)[0]-12}m-20 -16l20 16l-20 16"/><circle class="kn" cx="44" cy="${m[3]}" r="${m[1].length>1?32:28}"/><text class="kt" x="44" y="${m[3]+11}" text-anchor="middle">${m[1]}</text></a>`).join('')}</svg>`}
+const ori=n=>`<div class="ori"><b>Original</b>${MK.filter(m=>m[1]==n&&m[4]).map(m=>`<figure><figcaption>${BL[m[0]]}</figcaption>${blatt(m[0],[m],m[4],m[5])}</figure>`).join('')}</div>`;
 let nr=0;
-function task(o){nr++;
- return `<article class="sheet" id="t${nr}"><h3>Aufgabe ${nr}</h3><div class="src">${o.src}</div><p class="task">${o.q}</p>
+function task(o){const k=o.z||String(++nr);
+ return `<article class="sheet" id="${ziel(k)}"><h3>${o.z?'Zusatz '+k.slice(1):'Aufgabe '+k}</h3><div class="paar">${ori(k)}<div class="rech"><div class="src">${o.src}</div><p class="task">${o.q}</p>
  <div class="gg"><div><b>Gegeben</b>${o.geg.join('<br>')}</div><div><b>Gesucht</b>${o.ges}</div></div>
  <div class="form"><b>Formel</b><div class="m">${o.f}</div></div>
  ${o.s.map((s,i)=>`<div class="st"><div class="no">${i+1}</div><div><h4>${s.t}</h4><div class="m">${s.m}</div>${s.w?`<p class="why">${s.w}</p>`:''}</div>${s.n?`<div class="nr"><b>Nebenrechnung</b>${s.n.l.map(x=>`<div>${x}</div>`).join('')}</div>`:''}</div>`).join('')}
  <div class="erg"><b>Ergebnis</b>${o.e}</div>
- ${o.c?`<p class="chk">Kontrolle: ${o.c}</p>`:''}${o.w?`<p class="warn"><b>Aufpassen:</b> ${o.w}</p>`:''}</article>`}
+ ${o.c?`<p class="chk">Kontrolle: ${o.c}</p>`:''}${o.w?`<p class="warn"><b>Aufpassen:</b> ${o.w}</p>`:''}</div></div></article>`}
 
 // ---------- Grafiken ----------
 function grid(x,y,n,s,on=[]){let h='';for(let r=0;r<n;r++)for(let c=0;c<n;c++)h+=`<rect x="${x+c*s}" y="${y+r*s}" width="${s}" height="${s}" class="${on.includes(r*n+c)?'on':'g'}"/>`;return h+`<rect x="${x}" y="${y}" width="${n*s}" height="${n*s}" class="G"/>`}
@@ -106,12 +156,11 @@ const svgInch=(()=>{let h='',w=62;for(let i=0;i<6;i++)h+=`<rect x="${14+i*w}" y=
  return `<svg viewBox="0 0 400 230" role="img" aria-label="Ein Inch mit 6 Rasterzellen, jede 16 Rels breit">${h}<path class="l" style="stroke:var(--rw)" d="M14 52v-10h372v10"/><text class="tr" x="200" y="30" text-anchor="middle">1 Inch = 6 Zellen → Rasterweite 6 lpi</text>
  <path class="l" d="M14 132v10h62v-10"/><text class="tz" x="14" y="164">1 Zelle = 16 Rels breit</text><text class="ta" x="14" y="200">16 · 6 = 96 Rels pro Inch → Auflösung 96 dpi</text></svg>`})();
 const svgK=`<svg viewBox="0 0 400 200" role="img" aria-label="Zwei Rasterzellen nebeneinander, Abstand der Punktmitten ist die Rasterkonstante k"><rect class="G" x="40" y="20" width="120" height="120"/><rect class="G" x="160" y="20" width="120" height="120"/><circle class="on" cx="100" cy="80" r="34"/><circle class="on" cx="220" cy="80" r="34"/><path class="l" d="M100 80V164M220 80V164M100 158h120"/><text class="tz" x="160" y="186" text-anchor="middle">k = Abstand von Mitte zu Mitte</text><text x="296" y="70">Die Zelle ist</text><text x="296" y="90">auch k breit.</text></svg>`;
-const svgVgl=`<svg viewBox="0 0 400 190" role="img" aria-label="Zelle mit 10 mal 10 Rels neben Zelle mit 5 mal 5 Rels">${grid(20,14,10,13)}${grid(240,14,5,13)}<text x="20" y="168">60er: 10 · 10 Rels</text><text x="20" y="187">101 Stufen</text><text x="240" y="168">120er: 5 · 5 Rels</text><text x="240" y="187">26 Stufen</text></svg>`;
 
 // ---------- Inhalt ----------
 const D='Blatt Uebungen_DRV1_Raster',B='Blatt AB_Rasterberechnung';
 const fT=`Tonwertstufen = ${q(fr(AU,RW))} + 1`,fR=`${RW} = ${fr(AU,rt('Tonwertstufen'))}`,fA=`${AU} = ${RW} <span class="nw">· ${rt('Tonwertstufen')}</span>`;
-let h=`<h1>Rasterberechnung – alles vorgerechnet</h1><p class="sub">Alle Beispielaufgaben von euren Blättern, Schritt für Schritt. Was im gestrichelten Kasten steht, ist nur eine Nebenrechnung.</p><div class="tg"><button id="bNur">Nur Rechnung</button><button id="bTh">Hell</button></div>
+let h=`<h1>Rasterberechnung – alles vorgerechnet</h1><p class="sub">Alle Beispielaufgaben von euren Blättern, Schritt für Schritt. Daneben siehst du das Original, der Pfeil zeigt auf die Aufgabe. Was im gestrichelten Kasten steht, ist nur eine Nebenrechnung.</p><div class="tg"><button id="bNur">Nur Rechnung</button><button id="bTh">Hell</button></div>
 <h2 id="basis">Grundlagen</h2>
 <div class="sheet"><div class="two"><div>${svgZelle}</div><div>${svgInch}</div></div>
 <table style="margin-top:16px"><tr><th>Wort</th><th>Was es heißt</th></tr>
@@ -122,13 +171,13 @@ let h=`<h1>Rasterberechnung – alles vorgerechnet</h1><p class="sub">Alle Beisp
 <div class="sheet"><h3>Zwei Regeln für jede Aufgabe</h3><ol><li>Auflösung und Rasterweite brauchen <b>dieselbe Einheit</b>. Von „pro cm“ zu „pro Inch“: mal 2,54. Von „pro Inch“ zu „pro cm“: geteilt durch 2,54.</li><li>Die Zellenbreite <b>sofort auf eine ganze Zahl runden</b>, erst danach weiterrechnen. Ab 0,5 aufrunden, sonst abrunden.</li></ol></div>
 
 <h2 id="A">A · Tonwertstufen gesucht</h2><p class="sub">Teilen, runden, quadrieren, plus 1.</p>`;
-h+=task({src:D,q:'Rasterweite 150 lpi. Wie viele Tonwertstufen sind bei der Belichterauflösung 2400/inch möglich?',geg:[`${AU}: 2400 dpi`,`${RW}: 150 lpi`],ges:'Anzahl Tonwertstufen',f:fT,s:[
+h+=task({src:D,q:'Rasterweite 150 lpi / 48 l/cm; wie viele Tonwertstufen sind bei der Belichterauflösung 2400/inch / 667/cm möglich?<br><span class="sub">Hier der erste Teil: 2400/inch und 150 lpi</span>',geg:[`${AU}: 2400 dpi`,`${RW}: 150 lpi`],ges:'Anzahl Tonwertstufen',f:fT,s:[
 S('Einheiten vergleichen','dpi und lpi','Beide sind „pro Inch“. Du musst nichts umrechnen.'),
 S('Zellenbreite ausrechnen',`${fr(A('2400'),R('150'))} = ${Z('16')}`,'Eine Zelle ist 16 Rels breit. Die Zahl ist schon ganz, also kein Runden.',N('150 · 10 = 1500','150 · 6 = 900','1500 + 900 = 2400 ✓')),
 S('Quadrieren',`${Z('16')}<sup>2</sup> = 256`,'Die Zelle ist ein Quadrat: 16 breit mal 16 hoch. Sie hat 256 Rels.',N('16 · 16','10 · 16 = 160','6 · 16 = 96','160 + 96 = 256')),
 S('Plus 1','256 + 1 = 257','Kein einziges Rel belichtet ist auch eine Stufe, nämlich Weiß (Tonwertstufe 0).')],
 e:'257 Tonwertstufen'});
-h+=task({src:`${D} und ${B}, Beispiel b)`,q:'Rasterweite 48 l/cm. Wie viele Tonwertstufen sind bei der Belichterauflösung 667/cm möglich?',geg:[`${AU}: 667/cm`,`${RW}: 48 l/cm`],ges:'Anzahl Tonwertstufen',f:fT,s:[
+h+=task({src:`${D} und ${B}, Beispiel b)`,q:'Rasterweite 150 lpi / 48 l/cm; wie viele Tonwertstufen sind bei der Belichterauflösung 2400/inch / 667/cm möglich?<br><span class="sub">Hier der zweite Teil: 667/cm und 48 l/cm</span>',geg:[`${AU}: 667/cm`,`${RW}: 48 l/cm`],ges:'Anzahl Tonwertstufen',f:fT,s:[
 S('Einheiten vergleichen','beide pro cm','Passt, nichts umrechnen. Wichtig ist nur, dass beide gleich sind.'),
 S('Zellenbreite ausrechnen und runden',`${fr(A('667'),R('48'))} = 13,89… ≈ ${Z('14')}`,'Halbe Rels gibt es nicht, deshalb jetzt runden.',N('13,89…','Nach dem Komma steht 8.','8 ist 5 oder mehr: aufrunden','→ 14')),
 S('Quadrieren',`${Z('14')}<sup>2</sup> = 196`,'Mit der gerundeten 14 weiterrechnen, nicht mit 13,89.',N('14 · 14','10 · 14 = 140','4 · 14 = 56','140 + 56 = 196')),
@@ -140,9 +189,18 @@ S('Zellenbreite ausrechnen und runden',`${fr(A('2400'),R('152,4'))} = 15,74… �
 S('Quadrieren',`${Z('16')}<sup>2</sup> = 256`,'16 Rels breit mal 16 Rels hoch.'),
 S('Plus 1','256 + 1 = 257','Für die Tonwertstufe 0.')],
 e:'257 Tonwertstufen',w:'Ohne Umrechnen käme 2400 : 60 = 40 heraus und am Ende 1601 Stufen. Das ist der häufigste Fehler.'});
-h+=`<article class="sheet"><h3>Beispiel aus Raster_Grundlagen</h3><p class="task">Belichterauflösung 1524 dpi, einmal mit 60er und einmal mit 120er Raster</p><div class="two"><div>${svgVgl}</div><div class="nr" style="grid-column:auto"><b>Nebenrechnung</b><div>1524 : 2,54 = 600 Rels pro cm</div><div>60er: 600 : 60 = 10 → 10 · 10 + 1 = 101</div><div>120er: 600 : 120 = 5 → 5 · 5 + 1 = 26</div></div></div>
-<p>Merke: Bei gleicher Auflösung gibt ein feineres Raster <b>weniger</b> Tonwertstufen, weil in jede Zelle weniger Rels passen.</p><p class="why">Auf dem Blatt steht noch ein zweites 120er Raster mit 101 Stufen. Dort werden 4 Zellen zusammen betrachtet: 4 · 5 · 5 + 1 = 101.</p></article>
-<h2 id="B">B · Rasterweite gesucht</h2><p class="sub">Wurzel ziehen, runden, Auflösung geteilt durch das Ergebnis.</p>`;
+h+=task({z:'Z1',src:'Blatt Raster_Grundlagen, Auflösungsberechnung',q:'Belichterauflösung 1524 dpi. Anzahl der darstellbaren Tonwerte: N = m · n + 1',geg:[`${AU}: 1524 dpi`,`${RW}: 60er und 120er Raster`],ges:'Anzahl der Tonwerte N',f:`N = m · n + 1`,s:[
+S('Auflösung in „pro cm“ umrechnen',`${fr(A('1524'),'2,54')} = ${A('600 pro cm')}`,'Ein 60er oder 120er Raster ist pro cm, also muss die Auflösung auch pro cm sein.'),
+S('60er Raster',`${fr(A('600'),R('60'))} = ${Z('10')}<br>${Z('10')} · ${Z('10')} + 1 = 101`,'m und n sind Spalten und Zeilen der Zelle, hier beide 10.'),
+S('120er Raster',`${fr(A('600'),R('120'))} = ${Z('5')}<br>${Z('5')} · ${Z('5')} + 1 = 26`,'Feineres Raster, kleinere Zelle, weniger Stufen.'),
+S('120er Raster mit 4 Zellen zusammen',`4 · ${Z('5')} · ${Z('5')} + 1 = 101`,'Das rechte Bild auf dem Blatt: 4 kleine Zellen arbeiten als Gruppe. So bleibt das Raster fein und du hast trotzdem 101 Stufen.')],
+e:'60er: 101 · 120er: 26 · 120er mit 4 Zellen: 101 Tonwerte',c:'Bei gleicher Auflösung gibt ein feineres Raster weniger Tonwertstufen ✓'});
+h+=task({z:'Z2',src:'Blatt AB_Rasterberechnung, Fachbegriffe',q:'In diesem Beispiel sind es 6 Rasterzellen pro Inch. 1 Rasterzelle besteht aus 16 x 16 Rel.',geg:[`${ZB}: 16 Rels`,`${RW}: 6 lpi`],ges:`${AU} in dpi und Anzahl Tonwertstufen`,f:`${AU} = ${ZB} · ${RW}<br>${fT}`,s:[
+S('Auflösung ausrechnen',`${Z('16')} · ${R('6')} = ${A('96 dpi')}`,'6 Zellen nebeneinander, jede 16 Rels breit: 96 Rels auf einem Inch.'),
+S('Zellenbreite ausrechnen',`${fr(A('96'),R('6'))} = ${Z('16')}`,'Zur Probe wieder zurück: passt zu den 16 Rels vom Anfang.'),
+S('Quadrieren und plus 1',`${Z('16')}<sup>2</sup> + 1 = 257`,'',N('16 · 16 = 256','256 + 1 = 257'))],
+e:'96 dpi und 257 Tonwertstufen'});
+h+=`<h2 id="B">B · Rasterweite gesucht</h2><p class="sub">Wurzel ziehen, runden, Auflösung geteilt durch das Ergebnis.</p>`;
 h+=task({src:`${D} und ${B}`,q:'Bei der Belichterauflösung von 1800 dpi sollen rund 120 Tonwertstufen erreicht werden. Welche Rasterweite ist höchstens möglich?',geg:[`${AU}: 1800 dpi`,'Tonwertstufen: 120'],ges:RW,f:fR,s:[
 S('Wurzel ziehen und runden',`${rt('120')} = 10,95… ≈ ${Z('11')}`,'Rückwärts gedacht: Vorher hast du die Zellenbreite quadriert. Die Wurzel holt die Breite wieder zurück.',N('11 · 11 = 121','Das ist ganz nah an 120 ✓')),
 S('Auflösung durch Zellenbreite teilen',`${fr(A('1800'),Z('11'))} = 163,6… ≈ ${R('164')}`,'1800 Rels pro Inch, immer 11 davon sind eine Zelle. Das ergibt 164 Zellen pro Inch.'),
@@ -194,7 +252,10 @@ ${[['Tonwertstufen',fT,'teilen, runden, hoch 2, plus 1'],['Rasterweite',fR,'Wurz
 <tr><td><b>Spotgröße</b></td><td class="m">${fr(`25,4 mm · ${rt('2')}`,A('Auflösung in dpi'))}</td></tr>
 <tr><td><b>Bildgröße in Byte</b></td><td class="m">${fr('Breite in Pixel · Höhe in Pixel · Farbtiefe in Bit','8')}</td></tr>
 <tr><td><b>Auflösung aus dem Scan</b></td><td class="m">${fr(`${rt('Tonwertstufen − 1')} · Scanauflösung`,'Qualitätsfaktor · Skalierungsfaktor')}</td></tr></table></div>`;
+h+=`<h2 id="kontrolle">Alle Originalblätter zum Abhaken</h2><p class="sub">Jede Rechenaufgabe auf deinen Fotos hat einen Pfeil mit Nummer. Tippe auf ein Blatt, dann wird es groß. Dort bringt dich die Nummer zur Rechnung.</p><div class="sheet blaetter">${Object.keys(BL).map(b=>`<figure><figcaption><b>${BL[b]}</b>Aufgaben: ${MK.filter(m=>m[0]==b).map(m=>m[1]).join(', ')}</figcaption>${blatt(b,MK.filter(m=>m[0]==b))}</figure>`).join('')}</div>`;
 app.innerHTML=h.replace(/(\d) (l\/cm|lpi|dpi|dpcm|mm|µm|cm|%|Bit|Rels)/g,'$1\u00a0$2').replace(/> (lpi|l\/cm)/g,'>\u00a0$1');
+app.addEventListener('click',e=>{const v=e.target.closest('.bl');if(!v)return;e.preventDefault();const b=v.dataset.b;dT.textContent=BL[b];dB.innerHTML=blatt(b,MK.filter(m=>m[0]==b));dlg.showModal();dlg.scrollTop=0});
+dX.onclick=()=>dlg.close();dlg.onclick=e=>{if(e.target==dlg||e.target.closest('a'))dlg.close()};
 const ls={get:k=>{try{return localStorage.getItem(k)}catch(e){}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}}};
 const th=d=>{document.body.classList.toggle('dark',d);bTh.textContent=d?'Hell':'Dunkel';ls.set('rth',d?'d':'l')};
 th(ls.get('rth')!=='l');bTh.onclick=()=>th(!document.body.classList.contains('dark'));
